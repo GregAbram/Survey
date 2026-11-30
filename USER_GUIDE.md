@@ -75,13 +75,22 @@ Do this before you start looking at tags. Both are remembered for the next time.
 ## 5. Survey the room
 
 1. **Look at the first tag** from about **0.5-1 m**, as straight on as you
-   can, and hold still for a few seconds. **This tag defines the room:** the
-   **center of the tag is the room's origin** (0, 0, 0), so height 0 is the
-   tag's center, not the floor. Facing the tag, **+x is to your right**
-   along the wall, **+y is up** and **+z points into the wall** behind the
-   tag. Apps
-   place their content relative to this point, so start on the tag you want
-   content placed around. Status:
+   can, and hold still for a few seconds. Where the room's frame comes from
+   depends on whether the device has a **base config** (`room_base.json`; see
+   the README):
+   - **With a base config,** look at one of its **reference tags**. The room's
+     frame is the one the base config describes, for example the origin on
+     the floor below tag 7. Every survey of the room then has the same frame,
+     so apps that place content at fixed room coordinates (PVAR, ABRAR) put it
+     in the same spot. Start on a reference tag: the others are learned in
+     its frame.
+   - **Without one, this tag defines the room:** the **center of the tag is
+     the room's origin** (0, 0, 0), so height 0 is the tag's center, not the
+     floor. Apps place their content relative to this point, so start on the
+     tag you want content placed around.
+
+   Either way, facing the anchor tag, **+x is to your right** along the wall,
+   **+y is up** and **+z points into the wall** behind the tag. Status:
    ```
    Room: provisional - get within 1.2 m of tag 8 (5/8 close sightings)
    ```
@@ -152,8 +161,11 @@ you laminate it, avoid glare. Locator reads it from about 40-70 cm.
   sightings and anchors again from the next tag you look at. Learned tags are
   kept. Use it if the room looks shifted.
 - **New survey** (Quest **X twice** within 2 seconds, iPhone **Start over**)
-  forgets everything. The next tag you look at defines a new room. Use it if
-  you started on the wrong tag or a learned tag is badly off.
+  forgets everything and starts again, from the base config's reference tags
+  if the device has one, otherwise from the next tag you look at, which
+  defines a new room. Use it if you started on the wrong tag or a learned tag
+  is badly off. (The Quest's message after X X still says "the next tag you
+  look at defines the room" even with a base config.)
 - **Next time you open Survey**, it starts from the last saved survey. The
   first saved tag you look at anchors the room where it was, so the room keeps
   its origin, and new tags can be added. **Every other tag has to be learned
@@ -196,6 +208,11 @@ All in the app's folder (iPhone: Files → On My iPhone → Survey; Quest:
 - `survey_tags.json`: tags learned so far, kept between runs
 - `survey.log`: the session log, which helps the developers when something goes
   wrong
+
+On Quest, saving also writes the survey to `/sdcard/AprilTags` (with
+`room_base.json`, if you put one there), where every app built on the AprilTags
+package finds it. That needs All files access:
+`adb shell appops set edu.utexas.tacc.survey MANAGE_EXTERNAL_STORAGE allow`.
 
 Deleting the app deletes these files.
 
